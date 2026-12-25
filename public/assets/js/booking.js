@@ -388,6 +388,15 @@
 
   syncBoatFields();
 
+  try {
+    var conceptNote = sessionStorage.getItem("offgridnowDiyConcept");
+    var noteField = form.querySelector('[name="note"]');
+    if (conceptNote && noteField && !noteField.value) {
+      noteField.value = conceptNote;
+      updateSummary();
+    }
+  } catch (e) { /* private mode */ }
+
   function showError(msg) {
     if (!errorBox) return;
     errorBox.textContent = msg;
