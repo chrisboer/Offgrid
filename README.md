@@ -15,6 +15,8 @@ Daarna in de browser: [http://127.0.0.1:4177/](http://127.0.0.1:4177/)
 
 Offerteformulier: [http://127.0.0.1:4177/offerte/](http://127.0.0.1:4177/offerte/)
 
+DIY-concept: [http://127.0.0.1:4177/diy-kits/samenstellen/](http://127.0.0.1:4177/diy-kits/samenstellen/)
+
 Aanvragen worden lokaal opgeslagen in `data/bookings.json`. Er gaat geen mail uit.
 
 ## Pagina's
@@ -24,6 +26,7 @@ Aanvragen worden lokaal opgeslagen in `data/bookings.json`. Er gaat geen mail ui
 - `/camper/` Camper en campervan offgrid
 - `/zonnepanelen/` Zonnepanelen, CIGS en BougeRV-ervaring
 - `/diy-kits/` DIY-kits, samenstelling en prijs op offerte
+- `/diy-kits/samenstellen/` Lokaal concept: kitvoorstel uit camperdakmaten of uit spiegelbreedte en laatste scepter
 - `/offgrid/` Offgrid systemen voor boot en camper
 - `/installatie-service/` Installatie en service
 - `/solararch/` Verwijzing naar Point It SolarArch, boog voor de boot

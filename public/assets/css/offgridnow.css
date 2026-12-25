@@ -770,6 +770,53 @@ body:not(:has(.hero)):not(.page-booking) main .section h2::after,
 
 .kit-card h3 { margin-top: 0; }
 
+.diy-concept { max-width: 52rem; }
+.diy-progress { color: var(--muted-foreground); margin: 0 0 1rem; }
+.diy-step[hidden],
+.diy-vehicle-choice[hidden] { display: none; }
+.diy-choice-grid,
+.diy-result-grid {
+  display: grid;
+  gap: 1rem;
+}
+.diy-choice {
+  text-align: left;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  background: var(--card);
+  color: inherit;
+  padding: 1.2rem 1.3rem;
+  cursor: pointer;
+}
+.diy-choice strong { display: block; font-size: 1.05rem; margin-bottom: 0.35rem; }
+.diy-choice span { color: var(--muted-foreground); font-size: 0.92rem; }
+.diy-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.2rem; }
+.diy-error { color: #9b2c2c; font-weight: 600; }
+.dark .diy-error { color: #f0b4b4; }
+.field select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.95rem;
+  color: var(--foreground);
+  background: var(--card);
+  font-weight: 400;
+}
+.diy-obstacle {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.diy-obstacle label { display: flex; gap: 0.5rem; align-items: center; font-weight: 600; }
+.diy-check { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0.45rem 0; }
+.diy-result-grid { margin: 1.2rem 0 1.6rem; }
+@media (min-width: 760px) {
+  .diy-choice-grid,
+  .diy-result-grid { grid-template-columns: 1fr 1fr; }
+  .diy-result-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
+
 .site-header .main-nav {
   gap: 0.35rem;
 }
