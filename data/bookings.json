@@ -1,0 +1,18 @@
+[
+  {
+    "id": "local-1798214336218",
+    "createdAt": "2026-12-25T15:58:56.218Z",
+    "lang": "nl",
+    "service": "victron",
+    "boatName": "",
+    "boatLength": "",
+    "engine": "",
+    "note": "",
+    "name": "Lokale test",
+    "phone": "",
+    "email": "lokale-test@example.com",
+    "date": "2026-12-25",
+    "time": "09:00",
+    "localOnly": true
+  }
+]
