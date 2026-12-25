@@ -82,15 +82,6 @@ h1, h2, h3, .hero__display, .brand__name, .section__title {
   letter-spacing: -0.02em;
 }
 
-.concept-banner {
-  background: #3a240e;
-  color: #f6f0e6;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  text-align: center;
-  padding: 0.5rem 1rem;
-}
-
 .site-header {
   background: color-mix(in srgb, var(--background) 88%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--gold) 35%, var(--border));
