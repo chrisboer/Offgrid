@@ -1,4 +1,4 @@
-// Lokaal concept: DIY-kit samenstellen uit dakmaten of spiegelmaten.
+// Concept: DIY-kit samenstellen uit dakmaten of spiegelmaten.
 // Rekenmaten zijn conceptmaten. Geen prijzen, geen vaste kitlijst.
 (function () {
   "use strict";
@@ -391,7 +391,7 @@
       "<ul class=\"plain-list\">" + result.materials.map(function (item) { return "<li>" + item + "</li>"; }).join("") + "</ul>" +
       "<h3>Nog na te kijken</h3>" +
       missing +
-      "<div class=\"note-panel\"><p><strong>Indicatief concept.</strong> De panelen zijn rekenmaten om te zien wat past. Prijs en definitieve Victron-types volgen in de offerte, na controle of inmeten. Er gaat in dit lokale concept geen mail uit.</p></div>" +
+      "<div class=\"note-panel\"><p><strong>Indicatief concept.</strong> De panelen zijn rekenmaten om te zien wat past. Prijs en definitieve Victron-types volgen in de offerte, na controle of inmeten. Dit voorstel is nog geen vaste offerte.</p></div>" +
       "<p class=\"diy-actions\">" +
         "<a class=\"btn btn--primary btn--lg\" href=\"/offerte/?type=diy\" data-diy-quote>Offerte aanvragen met dit voorstel</a> " +
         "<button type=\"button\" class=\"btn btn--ghost btn--lg\" data-diy-back>Maten aanpassen</button>" +
