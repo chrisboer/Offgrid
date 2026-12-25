@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Offerte aanvragen | Offgridnow</title>
-  <meta name="description" content="Vraag een offerte aan voor een offgrid Victron-systeem of DIY-kit in boot of camper. Kies een werkdag en tijdslot, dezelfde setup als op Point IT.">
+  <meta name="description" content="Vraag een offerte aan voor een offgrid Victron-systeem of DIY-kit in boot of camper. Datum en tijd worden vooraf ingevuld vanaf de webserver.">
   <meta name="theme-color" content="#07141f" data-theme-color-light="#f6f0e6" data-theme-color-dark="#07141f">
   <script>(function(a,b,c,d,e,f,g,h){var i=document.documentElement,j=["light","dark"];function k(b){var c;(Array.isArray(a)?a:[a]).forEach(function(a){var c="class"===a,d=c&&f?e.map(function(a){return f[a]||a}):e;c?(i.classList.remove.apply(i,d),i.classList.add(f&&f[b]?f[b]:b)):i.setAttribute(a,b)});c=b;h&&j.indexOf(c)!==-1&&(i.style.colorScheme=c)}if(d)k(d);else try{var stored=localStorage.getItem(b)||c,resolved=g&&"system"===stored?window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light":stored;k(resolved)}catch(err){}})("class","theme","dark",null,["light","dark"],null,true,true)</script>
   <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
@@ -65,12 +65,12 @@
         <div class="booking-intro">
           <p class="kicker">Offerte</p>
           <h1>Vraag uw offerte aan in twee minuten.</h1>
-          <p class="section__lead">Kies een werkdag en tijdslot, vertel kort over uw boot of camper en het vakgebied, en vul uw gegevens in. U ontvangt direct een bevestiging op het scherm.</p>
+          <p class="section__lead">Kies een werkdag en tijdslot, vertel kort over uw boot of camper en het vakgebied, en vul uw gegevens in. Datum en tijd worden vooraf ingevuld vanaf de webserver. U ontvangt direct een bevestiging op het scherm.</p>
           <p class="section__lead">Voor camper offgrid kunt u ook bij Point IT terecht. Zie het <a href="https://pointit.nl/nl/portfolio/#camper" target="_blank" rel="noopener noreferrer">portfolio van Point IT</a>.</p>
           <div class="booking-howto">
             <h2>Hoe het werkt</h2>
             <ol>
-              <li>Kies een dag (ma–za) en een tijdslot van 30 minuten. Ma–do vanaf 16:00, vr–za de hele dag.</li>
+              <li>Kies een dag (ma–za) en een tijdslot van 30 minuten. Ma–do vanaf 16:00, vr–za de hele dag. Datum en tijd staan al ingevuld vanaf de webserver.</li>
               <li>Vertel kort over de klus, het vakgebied en uw boot of camper.</li>
               <li>Vul uw contactgegevens in en verstuur. U ontvangt meteen een bevestiging.</li>
             </ol>
@@ -239,7 +239,7 @@
   </footer>
   <script id="booking-i18n" type="application/json">{"months":["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"],"serviceOptions":[{"value":"victron","label":"Victron energie"},{"value":"offgrid","label":"Offgrid boot of camper"},{"value":"camper","label":"Camper offgrid"},{"value":"zonnepanelen","label":"Zonnepanelen"},{"value":"diy","label":"DIY-kit"},{"value":"service","label":"Installatie & service"},{"value":"solararch","label":"Point It SolarArch/Davits"},{"value":"algemeen","label":"Eerste contact"}],"emptyValue":"-","successText":"Bedankt, {name}. Uw offerteaanvraag voor {service} op {date} om {time} is ontvangen. We nemen contact met u op.","errorGeneric":"Er ging iets mis bij het versturen. Probeer het opnieuw of mail ons direct.","errorSlotTaken":"Dit tijdslot is helaas net vergeven. Kies een ander tijdslot.","errorRequired":"Vul de verplichte velden in: datum, tijdslot, naam en e-mailadres.","loadingSlots":"Tijdsloten laden…","noSlots":"Geen tijdsloten beschikbaar op deze dag.","slotTaken":"Bezet"}</script>
   <script src="/assets/js/main.js?v=caption-link" defer></script>
-  <script src="/assets/js/booking.js?v=offerte1" defer></script>
+  <script src="/assets/js/booking.js?v=server-prefill" defer></script>
   <a class="whatsapp-float" href="https://wa.me/31624668798?text=Hallo%20Offgridnow%20ik%20heb%20een%20vraag%20%3F" target="_blank" rel="noopener noreferrer" aria-label="Stuur een WhatsApp-bericht naar Offgridnow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10.1 10.1 0 0 0 4.65 1.14h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.94c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.6-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.27.64-.39 1.02-.39.12 0 .23 0 .33.01.3.01.45.03.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.12.59-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.54.73 1.8.86.27.13.44.2.51.31.06.11.06.64-.18 1.32z"/></svg></a>
 </body>
 </html>

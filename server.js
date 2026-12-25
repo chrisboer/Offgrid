@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const DATA_DIR = path.join(__dirname, "data");
 const BOOKINGS_FILE = path.join(DATA_DIR, "bookings.json");
+const MAIL_LOG_FILE = path.join(DATA_DIR, "mail-log.json");
 const PORT = Number(process.env.PORT || 4177);
 
 const MIME = {
@@ -57,6 +58,24 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function serverClock() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Amsterdam",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(new Date());
+  const value = (type) => parts.find((part) => part.type === type)?.value || "";
+  return {
+    date: `${value("year")}-${value("month")}-${value("day")}`,
+    time: `${value("hour")}:${value("minute")}`,
+    timeZone: "Europe/Amsterdam"
+  };
+}
+
 function sendJson(res, status, data) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
@@ -79,6 +98,48 @@ function loadBookings() {
 function saveBookings(bookings) {
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(BOOKINGS_FILE, JSON.stringify(bookings, null, 2), "utf8");
+}
+
+function loadMailLog() {
+  if (!existsSync(MAIL_LOG_FILE)) return [];
+  try {
+    return JSON.parse(readFileSync(MAIL_LOG_FILE, "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+function logCustomerConfirmation(booking) {
+  const to = String(booking.email || "").trim();
+  if (!to) return;
+  const entry = {
+    loggedAt: new Date().toISOString(),
+    to,
+    subject: "Offgridnow - uw offerteaanvraag",
+    body: [
+      `Beste ${booking.name || ""},`,
+      "",
+      "Bedankt voor uw aanvraag. We hebben deze gegevens ontvangen:",
+      "",
+      `Vakgebied: ${booking.service || ""}`,
+      `Boot / camper: ${[booking.boatName, booking.boatLength].filter(Boolean).join(" ") || "-"}`,
+      `Motor: ${booking.engine || "-"}`,
+      `Datum: ${booking.date || ""}`,
+      `Tijd: ${booking.time || ""}`,
+      `Notitie: ${booking.note || "-"}`,
+      "",
+      "We bevestigen uw aanvraag binnen één werkdag per e-mail. U kunt deze mail beantwoorden als u iets wilt wijzigen.",
+      "",
+      "Offgridnow",
+      "https://offgridnow.nl"
+    ].join("\n"),
+    localOnly: true,
+    sent: false
+  };
+  const log = loadMailLog();
+  log.push(entry);
+  mkdirSync(DATA_DIR, { recursive: true });
+  writeFileSync(MAIL_LOG_FILE, JSON.stringify(log, null, 2), "utf8");
 }
 
 function readJsonBody(req) {
@@ -126,7 +187,12 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     const pathname = url.pathname;
 
-    if (pathname === "/api/availability" && req.method === "GET") {
+    if ((pathname === "/api/now" || pathname === "/api/now.php") && req.method === "GET") {
+      sendJson(res, 200, serverClock());
+      return;
+    }
+
+    if ((pathname === "/api/availability" || pathname === "/api/availability.php") && req.method === "GET") {
       const date = url.searchParams.get("date") || "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         sendJson(res, 400, { error: "invalid_date" });
@@ -139,7 +205,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === "/api/bookings" && req.method === "POST") {
+    if ((pathname === "/api/bookings" || pathname === "/api/bookings.php") && req.method === "POST") {
       let payload;
       try {
         payload = await readJsonBody(req);
@@ -182,7 +248,8 @@ const server = http.createServer(async (req, res) => {
       };
       bookings.push(record);
       saveBookings(bookings);
-      sendJson(res, 201, { ok: true, id: record.id, localOnly: true });
+      logCustomerConfirmation(record);
+      sendJson(res, 201, { ok: true, id: record.id, localOnly: true, mail: "logged" });
       return;
     }
 

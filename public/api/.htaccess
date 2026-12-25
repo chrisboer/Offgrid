@@ -1,0 +1,4 @@
+RewriteEngine On
+RewriteRule ^now$ now.php [L]
+RewriteRule ^availability$ availability.php [L]
+RewriteRule ^bookings$ bookings.php [L]

@@ -1,4 +1,4 @@
-// Booking page: calendar, live slot availability, multi-step summary, submit to backend API.
+// Quote form: server clock prefill, slot summary, submit to backend API.
 (function () {
   "use strict";
 
@@ -9,10 +9,6 @@
   var t = i18nScript ? JSON.parse(i18nScript.textContent) : {};
   var lang = form.getAttribute("data-lang") || "nl";
 
-  // Opening hours (30-min slots):
-  //   Mon–Thu (1–4): from 16:00 until 20:00 (last start 19:30)
-  //   Fri–Sat (5–6): full day 09:00–17:00 (last start 16:30)
-  //   Sunday (0): closed
   var FULL_OPEN = 9;
   var FULL_CLOSE = 17;
   var EVENING_OPEN = 16;
@@ -23,7 +19,6 @@
   var calPrev = form.querySelector("[data-cal-prev]");
   var calNext = form.querySelector("[data-cal-next]");
   var slotGrid = form.querySelector("[data-slot-grid]");
-  var slotEmpty = form.querySelector("[data-slot-empty]");
   var errorBox = form.querySelector("[data-form-error]");
   var successPanel = document.querySelector("[data-booking-success]");
   var successText = document.querySelector("[data-success-text]");
@@ -32,17 +27,16 @@
   today.setHours(0, 0, 0, 0);
   var viewYear = today.getFullYear();
   var viewMonth = today.getMonth();
-  var selectedDate = null; // "YYYY-MM-DD"
-  var selectedTime = null; // "HH:MM"
+  var selectedDate = null;
+  var selectedTime = null;
+  var serverNow = null;
 
   function pad(n) { return String(n).padStart(2, "0"); }
   function toISODate(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
-  /** @param {number} weekday 0=Sun … 6=Sat */
   function isBookableDay(weekday) {
-    return weekday >= 1 && weekday <= 6; // Mon–Sat
+    return weekday >= 1 && weekday <= 6;
   }
   function hoursForWeekday(weekday) {
-    // Mon–Thu: after 16:00 · Fri–Sat: full day
     if (weekday >= 1 && weekday <= 4) {
       return { open: EVENING_OPEN, close: EVENING_CLOSE };
     }
@@ -56,12 +50,42 @@
     return new Date(parts[0], parts[1] - 1, parts[2]).getDay();
   }
 
+  function dateFromClock(clock) {
+    var dateParts = String(clock.date || "").split("-").map(Number);
+    var timeParts = String(clock.time || "00:00").split(":").map(Number);
+    return new Date(dateParts[0], dateParts[1] - 1, dateParts[2], timeParts[0] || 0, timeParts[1] || 0, 0, 0);
+  }
+
+  function fetchJson(urls) {
+    var index = 0;
+    function next() {
+      if (index >= urls.length) return Promise.resolve(null);
+      var url = urls[index++];
+      return fetch(url, { cache: "no-store" })
+        .then(function (res) { return res.ok ? res.json() : next(); })
+        .catch(function () { return next(); });
+    }
+    return next();
+  }
+
+  function loadServerClock() {
+    return fetchJson(["/api/now", "/api/now.php"]).then(function (clock) {
+      if (!clock || !clock.date || !clock.time) return null;
+      serverNow = dateFromClock(clock);
+      today = new Date(serverNow.getFullYear(), serverNow.getMonth(), serverNow.getDate());
+      viewYear = today.getFullYear();
+      viewMonth = today.getMonth();
+      return serverNow;
+    });
+  }
+
   function renderCalendar() {
+    if (!calGrid || !calLabel) return;
     calLabel.textContent = t.months[viewMonth] + " " + viewYear;
     calGrid.innerHTML = "";
 
     var first = new Date(viewYear, viewMonth, 1);
-    var startOffset = (first.getDay() + 6) % 7; // Monday-first grid
+    var startOffset = (first.getDay() + 6) % 7;
     var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
     for (var i = 0; i < startOffset; i++) {
@@ -83,15 +107,14 @@
       var past = dateObj < today;
       var isToday = dateObj.getTime() === today.getTime();
 
-      if (closed) btn.classList.add("is-weekend"); // visual: closed day
+      if (closed) btn.classList.add("is-weekend");
       if (past) btn.classList.add("is-past");
       if (isToday) btn.classList.add("is-today");
 
       if (!closed && !past) {
         btn.classList.add("is-selectable");
         btn.addEventListener("click", function () {
-          var iso2 = this.getAttribute("data-iso");
-          selectDate(iso2, this);
+          selectDate(this.getAttribute("data-iso"), this);
         });
       } else {
         btn.disabled = true;
@@ -111,16 +134,20 @@
     loadSlots(iso);
   }
 
-  calPrev.addEventListener("click", function () {
-    viewMonth -= 1;
-    if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
-    renderCalendar();
-  });
-  calNext.addEventListener("click", function () {
-    viewMonth += 1;
-    if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-    renderCalendar();
-  });
+  if (calPrev) {
+    calPrev.addEventListener("click", function () {
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderCalendar();
+    });
+  }
+  if (calNext) {
+    calNext.addEventListener("click", function () {
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderCalendar();
+    });
+  }
 
   function allSlotsForDate(iso) {
     var hours = hoursForWeekday(weekdayFromISO(iso));
@@ -133,22 +160,35 @@
     return slots;
   }
 
-  function loadSlots(iso) {
+  function slotStartMs(iso, time) {
+    var parts = iso.split("-").map(Number);
+    var hm = time.split(":").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2], hm[0], hm[1], 0, 0).getTime();
+  }
+
+  function selectTime(time, chip) {
+    selectedTime = time;
+    slotGrid.querySelectorAll(".slot-chip").forEach(function (c) { c.classList.remove("is-selected"); });
+    if (chip) chip.classList.add("is-selected");
+    updateSummary();
+  }
+
+  function loadSlots(iso, preferredTime) {
     slotGrid.innerHTML = "";
     var loading = document.createElement("p");
     loading.className = "slot-grid__empty";
     loading.textContent = t.loadingSlots || "Loading…";
     slotGrid.appendChild(loading);
 
-    fetch("/api/availability?date=" + encodeURIComponent(iso))
-      .then(function (res) { return res.ok ? res.json() : { taken: [] }; })
-      .catch(function () { return { taken: [] }; })
-      .then(function (data) {
-        renderSlots(iso, data.taken || []);
-      });
+    return fetchJson([
+      "/api/availability?date=" + encodeURIComponent(iso),
+      "/api/availability.php?date=" + encodeURIComponent(iso)
+    ]).then(function (data) {
+      return renderSlots(iso, (data && data.taken) || [], preferredTime);
+    });
   }
 
-  function renderSlots(iso, taken) {
+  function renderSlots(iso, taken, preferredTime) {
     slotGrid.innerHTML = "";
     var slots = allSlotsForDate(iso);
     if (!slots.length) {
@@ -156,9 +196,9 @@
       empty.className = "slot-grid__empty";
       empty.textContent = t.noSlots;
       slotGrid.appendChild(empty);
-      updateSummary();
-      return;
+      return null;
     }
+    var chipsByTime = {};
     slots.forEach(function (time) {
       var chip = document.createElement("button");
       chip.type = "button";
@@ -170,32 +210,108 @@
         chip.title = t.slotTaken || "";
       } else {
         chip.addEventListener("click", function () {
-          selectedTime = time;
-          slotGrid.querySelectorAll(".slot-chip").forEach(function (c) { c.classList.remove("is-selected"); });
-          chip.classList.add("is-selected");
-          updateSummary();
+          selectTime(time, chip);
         });
       }
+      chipsByTime[time] = chip;
       slotGrid.appendChild(chip);
     });
-    updateSummary();
+    var chosenTime = preferredTime ? closestAvailableSlot(iso, slots, taken, preferredTime) : null;
+    if (chosenTime) selectTime(chosenTime, chipsByTime[chosenTime]);
+    return chosenTime;
   }
 
-  // ---- summary panel ----
+  function closestAvailableSlot(iso, slots, taken, preferredTime) {
+    var preferredMs = slotStartMs(iso, preferredTime);
+    var best = null;
+    var bestDiff = Infinity;
+    slots.forEach(function (time) {
+      if (taken.indexOf(time) !== -1) return;
+      var diff = Math.abs(slotStartMs(iso, time) - preferredMs);
+      if (diff < bestDiff) {
+        best = time;
+        bestDiff = diff;
+      }
+    });
+    return best;
+  }
+
+  function nearestSlotForDate(iso, now) {
+    var slots = allSlotsForDate(iso);
+    if (!slots.length) return null;
+    var nowMs = now.getTime();
+    var best = slots[0];
+    var bestDiff = Math.abs(slotStartMs(iso, best) - nowMs);
+    for (var i = 1; i < slots.length; i++) {
+      var diff = Math.abs(slotStartMs(iso, slots[i]) - nowMs);
+      if (diff < bestDiff) {
+        best = slots[i];
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }
+
+  function firstSlotOnOrAfterNow(iso, now) {
+    var slots = allSlotsForDate(iso);
+    var nowMs = now.getTime();
+    for (var i = 0; i < slots.length; i++) {
+      if (slotStartMs(iso, slots[i]) >= nowMs) return slots[i];
+    }
+    return slots.length ? slots[slots.length - 1] : null;
+  }
+
+  function prefillDateAndTime(now) {
+    var todayIso = toISODate(now.getFullYear(), now.getMonth(), now.getDate());
+    var cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var attempts = 0;
+    var preferToday = isBookableDay(now.getDay());
+
+    function applyDay(iso, preferred) {
+      var parts = iso.split("-").map(Number);
+      viewYear = parts[0];
+      viewMonth = parts[1] - 1;
+      selectedDate = iso;
+      selectedTime = null;
+      renderCalendar();
+      updateSummary();
+      return loadSlots(iso, preferred);
+    }
+
+    function tryNextDay() {
+      if (attempts++ > 21) return;
+      var weekday = cursor.getDay();
+      var iso = toISODate(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+      var preferred = null;
+      if (isBookableDay(weekday)) {
+        preferred = iso === todayIso ? nearestSlotForDate(iso, now) : firstSlotOnOrAfterNow(iso, now);
+      }
+      if (!preferred) {
+        cursor.setDate(cursor.getDate() + 1);
+        tryNextDay();
+        return;
+      }
+      applyDay(iso, preferred).then(function (chosen) {
+        if (chosen) return;
+        cursor.setDate(cursor.getDate() + 1);
+        tryNextDay();
+      });
+    }
+
+    if (preferToday) {
+      applyDay(todayIso, nearestSlotForDate(todayIso, now)).then(function (chosen) {
+        if (chosen) return;
+        cursor.setDate(cursor.getDate() + 1);
+        tryNextDay();
+      });
+      return;
+    }
+
+    tryNextDay();
+  }
+
   var serviceLabels = {};
   (t.serviceOptions || []).forEach(function (opt) { serviceLabels[opt.value] = opt.label; });
-
-  function currentDate() {
-    if (selectedDate) return selectedDate;
-    var selectedDay = form.querySelector(".cal-day.is-selected");
-    return selectedDay ? selectedDay.getAttribute("data-iso") : null;
-  }
-
-  function currentTime() {
-    if (selectedTime) return selectedTime;
-    var selectedSlot = form.querySelector(".slot-chip.is-selected");
-    return selectedSlot ? selectedSlot.textContent.trim() : null;
-  }
 
   function updateSummary() {
     var data = new FormData(form);
@@ -206,14 +322,12 @@
     setSummary("engine", data.get("engine") || t.emptyValue);
     var contact = [data.get("name"), data.get("email")].filter(Boolean).join(" · ");
     setSummary("contact", contact || t.emptyValue);
-    var date = currentDate();
-    var time = currentTime();
-    setSummary("date", date ? formatDate(date) : t.emptyValue);
-    setSummary("time", time || t.emptyValue);
+    setSummary("date", selectedDate ? formatDate(selectedDate) : t.emptyValue);
+    setSummary("time", selectedTime || t.emptyValue);
   }
 
   function setSummary(key, value) {
-    var el = form.querySelector('[data-summary="' + key + '"]') || document.querySelector('[data-summary="' + key + '"]');
+    var el = form.querySelector('[data-summary="' + key + '"]');
     if (el) el.textContent = value;
   }
 
@@ -226,7 +340,6 @@
   form.addEventListener("input", updateSummary);
   form.addEventListener("change", updateSummary);
 
-  // Offgridnow: boat details stay visible for every quote type.
   var NO_BOAT_DETAILS = {};
 
   function selectedService() {
@@ -253,7 +366,6 @@
     radio.addEventListener("change", syncBoatFields);
   });
 
-  // Preselect vakgebied from ?type= (aliases for old/product URLs)
   var TYPE_ALIASES = {
     "gps-boot-tracker": "boattracking",
     "gps_boot_tracker": "boattracking",
@@ -269,22 +381,9 @@
   var params = new URLSearchParams(window.location.search);
   var presetType = resolvePresetType(params.get("type"));
   if (presetType) {
-    var radios = form.querySelectorAll('input[name="service"]');
-    var matched = null;
-    radios.forEach(function (radio) {
-      if (radio.value === presetType) {
-        radio.checked = true;
-        matched = radio;
-      }
+    form.querySelectorAll('input[name="service"]').forEach(function (radio) {
+      if (radio.value === presetType) radio.checked = true;
     });
-    if (matched) {
-      var jobBlock = document.getElementById("bf-job");
-      if (jobBlock && params.get("type")) {
-        window.requestAnimationFrame(function () {
-          jobBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
-      }
-    }
   }
 
   syncBoatFields();
@@ -300,6 +399,27 @@
     errorBox.textContent = "";
   }
 
+  function postBooking(payload) {
+    var urls = ["/api/bookings", "/api/bookings.php"];
+    var index = 0;
+    function next() {
+      if (index >= urls.length) return Promise.reject(new Error("booking_failed"));
+      var url = urls[index++];
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        if (res.status === 404 && index < urls.length) return next();
+        return res.json().then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
+      }).catch(function () {
+        if (index < urls.length) return next();
+        throw new Error("booking_failed");
+      });
+    }
+    return next();
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     clearError();
@@ -307,8 +427,6 @@
     var data = new FormData(form);
     var name = (data.get("name") || "").toString().trim();
     var email = (data.get("email") || "").toString().trim();
-    selectedDate = currentDate();
-    selectedTime = currentTime();
 
     if (!selectedDate || !selectedTime || !name || !email) {
       showError(t.errorRequired);
@@ -332,14 +450,7 @@
     var submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
 
-    fetch("/api/bookings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    })
-      .then(function (res) {
-        return res.json().then(function (json) { return { ok: res.ok, status: res.status, json: json }; });
-      })
+    postBooking(payload)
       .then(function (result) {
         if (submitBtn) submitBtn.disabled = false;
         if (!result.ok) {
@@ -367,6 +478,13 @@
       });
   });
 
-  renderCalendar();
-  updateSummary();
+  loadServerClock().then(function (now) {
+    if (!now) {
+      updateSummary();
+      return;
+    }
+    renderCalendar();
+    updateSummary();
+    prefillDateAndTime(now);
+  });
 })();
