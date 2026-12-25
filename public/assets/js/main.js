@@ -852,9 +852,16 @@
     var heroCaption = heroViewer.querySelector("[data-hero-photo-caption]");
     var heroClose = heroViewer.querySelector("[data-hero-photo-close]");
 
+    function alignHeroCaption() {
+      if (!heroImg || !heroCaption) return;
+      var width = heroImg.getBoundingClientRect().width;
+      heroCaption.style.width = width ? width + "px" : "";
+    }
+
     function closeHeroPhoto() {
       heroViewer.hidden = true;
       if (heroImg) heroImg.removeAttribute("src");
+      if (heroCaption) heroCaption.style.width = "";
     }
 
     document.addEventListener("click", function (e) {
@@ -881,6 +888,12 @@
         }
       }
       heroViewer.hidden = false;
+      if (heroImg.complete) alignHeroCaption();
+      else heroImg.addEventListener("load", alignHeroCaption, { once: true });
+    });
+
+    window.addEventListener("resize", function () {
+      if (!heroViewer.hidden) alignHeroCaption();
     });
 
     if (heroClose) heroClose.addEventListener("click", closeHeroPhoto);

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional">
   <link rel="stylesheet" href="/assets/css/style.css">
-  <link rel="stylesheet" href="/assets/css/offgridnow.css?v=menu1">
+  <link rel="stylesheet" href="/assets/css/offgridnow.css?v=caption-under">
 </head>
 <body>
   <a class="skip-link" href="#main">Ga naar inhoud</a>
@@ -93,6 +93,10 @@
               <button type="button" class="hero-combo__hit hero-combo__hit--boat" data-hero-photo="/assets/images/muts-jersey.jpg?v=7" data-hero-caption="Zeilboot met zonnepanelen BI-facial en CIGS flexibele panelen op bimini en buiskap. De Solar arch heeft een geïntegreerd davits systeem." data-hero-caption-href="https://pointit.nl/nl/portfolio/#rvs" aria-label="Toon foto van de boot"></button>
               <button type="button" class="hero-combo__hit hero-combo__hit--camper" data-hero-photo="/assets/images/portfolio/victron/camper/002-camper-opgeschoond.webp?v=8" data-hero-caption="Camperdak met zonnepanelen en Lithium LFP en Victron Offgrid systeem." data-hero-caption-href="https://pointit.nl/nl/portfolio/#camper" aria-label="Toon foto van de camper"></button>
             </div>
+            <figcaption class="hero-combo-captions">
+              <a href="https://pointit.nl/nl/portfolio/#rvs" target="_blank" rel="noopener noreferrer">Zeilboot met zonnepanelen BI-facial en CIGS flexibele panelen op bimini en buiskap. De Solar arch heeft een geïntegreerd davits systeem.</a>
+              <a href="https://pointit.nl/nl/portfolio/#camper" target="_blank" rel="noopener noreferrer">Camperdak met zonnepanelen en Lithium LFP en Victron Offgrid systeem.</a>
+            </figcaption>
           </figure>
           <figure class="hero-project hero-project--arch">
             <a href="https://pointit.nl/nl/portfolio/#redwood" target="_blank" rel="noopener noreferrer">
@@ -268,10 +272,12 @@
   </footer>
   <div class="hero-photo-viewer" data-hero-photo-viewer hidden>
     <button type="button" class="hero-photo-viewer__close" data-hero-photo-close aria-label="Sluiten">×</button>
-    <img data-hero-photo-img alt="">
-    <p data-hero-photo-caption></p>
+    <figure class="hero-photo-viewer__frame">
+      <img data-hero-photo-img alt="">
+      <p data-hero-photo-caption></p>
+    </figure>
   </div>
-  <script src="/assets/js/main.js?v=caption-link" defer></script>
+  <script src="/assets/js/main.js?v=caption-under" defer></script>
   <a class="whatsapp-float" href="https://wa.me/31624668798?text=Hallo%20Offgridnow%20ik%20heb%20een%20vraag%20%3F" target="_blank" rel="noopener noreferrer" aria-label="Stuur een WhatsApp-bericht naar Offgridnow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.41a10.1 10.1 0 0 0 4.65 1.14h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 13.94c-.24.68-1.4 1.3-1.94 1.38-.5.08-1.12.11-1.81-.11-.42-.14-.95-.31-1.64-.6-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.27.64-.39 1.02-.39.12 0 .23 0 .33.01.3.01.45.03.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.09.19-.14.31-.28.48-.14.17-.29.37-.42.5-.14.13-.28.28-.12.55.16.27.71 1.17 1.52 1.9 1.05.93 1.93 1.22 2.2 1.36.27.14.43.12.59-.07.16-.19.68-.79.86-1.06.18-.27.36-.22.6-.13.24.09 1.54.73 1.8.86.27.13.44.2.51.31.06.11.06.64-.18 1.32z"/></svg></a>
 </body>
 </html>
