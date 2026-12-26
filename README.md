@@ -1,13 +1,13 @@
-# Offgridnow — lokaal concept
+# Offgridnow
 
-Lokaal concept van de Offgridnow-website. Alleen voor goedkeuring door Chris Boer. Niets hiervan staat op GitHub of in productie.
+Website van Offgridnow, in de workspace `Offgridnow website`.
 
 ## Openen
 
 In PowerShell:
 
 ```powershell
-cd "C:\Users\chris\Dropbox\WORKSPACES\Offgridnow website workspace"
+cd "C:\Users\chris\Dropbox\WORKSPACES\Offgridnow website"
 node server.js
 ```
 
@@ -26,7 +26,7 @@ Aanvragen worden lokaal opgeslagen in `data/bookings.json`. Er gaat geen mail ui
 - `/camper/` Camper en campervan offgrid
 - `/zonnepanelen/` Zonnepanelen, CIGS en BougeRV-ervaring
 - `/diy-kits/` DIY-kits, samenstelling en prijs op offerte
-- `/diy-kits/samenstellen/` Lokaal concept: kitvoorstel uit camperdakmaten of uit spiegelbreedte en laatste scepter
+- `/diy-kits/samenstellen/` Kitvoorstel uit camperdakmaten of uit spiegelbreedte en laatste scepter. `?voertuig=camper` of `?voertuig=boot` opent direct de juiste maten.
 - `/offgrid/` Offgrid systemen voor boot en camper
 - `/installatie-service/` Installatie en service
 - `/solararch/` Verwijzing naar Point It SolarArch, boog voor de boot
