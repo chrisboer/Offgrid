@@ -1,5 +1,5 @@
-// Concept: DIY-kit samenstellen uit dakmaten of spiegelmaten.
-// Rekenmaten zijn conceptmaten. Geen prijzen, geen vaste kitlijst.
+// DIY-kit samenstellen uit dakmaten of spiegelmaten, voor de Offgridnow-site.
+// Rekenmaten voor het kitvoorstel. Geen prijzen, geen vaste kitlijst.
 (function () {
   "use strict";
 
@@ -252,13 +252,13 @@
     var mpptInfo = choice.count ? pickMppt(choice.count * choice.panel.wp, batteryVolt, choice.panel, 1) : null;
     var inverter = pickInverter(num("simultaneousW"), num("peakW"), checked("shorePower"));
     var missing = [];
-    if (!choice.count) missing.push("Op dit vrije dak past geen conceptpaneel. Een foto van het dak helpt bij de offerte.");
+    if (!choice.count) missing.push("Op dit vrije dak past geen paneel uit de rekenmaten. Een foto van het dak helpt bij de offerte.");
     if (shape !== "vlak" && num("roofHeight") > 0 && num("roofHeight") < 8 && choice.panel.id === "rigid") {
       missing.push("De vrije hoogte is laag voor een stijf paneel.");
     }
     var materials = [];
     if (choice.count) {
-      materials.push(choice.count + " × " + choice.panel.label + ", conceptmaat " + choice.panel.length + " × " + choice.panel.width + " cm, " + choice.panel.wp + " Wp");
+      materials.push(choice.count + " × " + choice.panel.label + ", rekenmaat " + choice.panel.length + " × " + choice.panel.width + " cm, " + choice.panel.wp + " Wp");
       materials.push(mpptInfo && mpptInfo.mppt ? mpptInfo.label : "MPPT volgt na controle van spanning en stroom");
     }
     if (inverter.kind !== "geen") materials.push("1 × Victron " + inverter.label);
@@ -269,7 +269,7 @@
 
     return {
       vehicle: "camper",
-      title: "Conceptvoorstel camper",
+      title: "Kitvoorstel camper",
       measureLine: "Vrij dakvlak ongeveer " + Math.round(freeLength) + " × " + Math.round(freeWidth) + " cm, na 10 cm rand en " + Math.round(obstacleArea() / 100) / 100 + " m² obstakels.",
       panelWhy: choice.panel.why,
       panelLine: choice.count
@@ -312,18 +312,18 @@
     var inverter = pickInverter(num("simultaneousW"), num("peakW"), checked("shorePower"));
     var missing = [];
     if (archWidth < 100 || archDepth < 50) missing.push("De berekende boog is krap. Inmeten aan boord blijft nodig.");
-    if (!choice.count) missing.push("Op deze boogmaat past geen conceptpaneel.");
+    if (!choice.count) missing.push("Op deze boogmaat past geen paneel uit de rekenmaten.");
     if (checked("keepClear")) missing.push("Er moet ruimte vrij blijven voor sturen, zeil, achterstag of bijboot. Dat controleert Point IT bij het inmeten.");
 
     var materials = [
-      "SolarArch Point IT, conceptmaat " + Math.round(archWidth) + " cm breed en " + Math.round(archDepth) + " cm diep",
+      "SolarArch Point IT, rekenmaat " + Math.round(archWidth) + " cm breed en " + Math.round(archDepth) + " cm diep",
       "RVS-buis voor twee zijbogen en dwarsverbinding, lengte volgt uit de tekening",
       "Boogvoeten en dekbevestiging",
       "Paneelklemmen"
     ];
     if (davits) materials.push("Davits aan de boog, Point IT");
     if (choice.count) {
-      materials.push(choice.count + " × " + choice.panel.label + ", conceptmaat " + choice.panel.length + " × " + choice.panel.width + " cm, " + choice.panel.wp + " Wp");
+      materials.push(choice.count + " × " + choice.panel.label + ", rekenmaat " + choice.panel.length + " × " + choice.panel.width + " cm, " + choice.panel.wp + " Wp");
       materials.push(mpptInfo && mpptInfo.mppt ? mpptInfo.label : "MPPT volgt na controle");
     }
     if (checked("extraCigs")) {
@@ -336,7 +336,7 @@
 
     return {
       vehicle: "boot",
-      title: "Conceptvoorstel boot",
+      title: "Kitvoorstel boot",
       measureLine: "Spiegel " + transom + " cm, afstand tot de laatste scepter " + distance + " cm. Boog ongeveer " + Math.round(archWidth) + " cm breed en " + Math.round(archDepth) + " cm diep, na zijmarge en loopruimte.",
       panelWhy: choice.panel.why + " De boog zelf is Point IT-werk.",
       panelLine: choice.count
@@ -362,7 +362,7 @@
 
   function quoteText(result) {
     return [
-      "DIY-concept " + result.vehicle,
+      "DIY-kit " + result.vehicle,
       result.measureLine,
       "Panelen: " + result.panelLine,
       "MPPT: " + result.mpptLine,
@@ -370,14 +370,14 @@
       "Materialen:",
       result.materials.map(function (line) { return "- " + line; }).join("\n"),
       result.notes.join("\n"),
-      "Indicatief concept. Vaste offerte na controle of inmeten."
+      "Indicatief voorstel. Vaste offerte na controle of inmeten."
     ].join("\n");
   }
 
   function renderResult(result) {
     var missing = result.missing.length
       ? "<ul class=\"plain-list\">" + result.missing.map(function (item) { return "<li>" + item + "</li>"; }).join("") + "</ul>"
-      : "<p>De ingevulde maten zijn genoeg voor dit conceptvoorstel. Foto’s blijven welkom bij de offerte.</p>";
+      : "<p>De ingevulde maten zijn genoeg voor dit kitvoorstel. Foto’s blijven welkom bij de offerte.</p>";
     resultBox.innerHTML =
       "<p class=\"kicker\">Uitkomst</p>" +
       "<h2>" + result.title + "</h2>" +
@@ -391,9 +391,9 @@
       "<ul class=\"plain-list\">" + result.materials.map(function (item) { return "<li>" + item + "</li>"; }).join("") + "</ul>" +
       "<h3>Nog na te kijken</h3>" +
       missing +
-      "<div class=\"note-panel\"><p><strong>Indicatief concept.</strong> De panelen zijn rekenmaten om te zien wat past. Prijs en definitieve Victron-types volgen in de offerte, na controle of inmeten. Dit voorstel is nog geen vaste offerte.</p></div>" +
+      "<div class=\"note-panel\"><p><strong>Indicatief voorstel.</strong> De panelen zijn rekenmaten om te zien wat past. Prijs en definitieve Victron-types volgen in de offerte, na controle of inmeten.</p></div>" +
       "<p class=\"diy-actions\">" +
-        "<a class=\"btn btn--primary btn--lg\" href=\"/offerte/?type=diy\" data-diy-quote>Offerte aanvragen met dit voorstel</a> " +
+        "<a class=\"btn btn--primary btn--lg\" href=\"/offerte/?type=diy\" data-diy-quote>Offerte aanvragen met dit kitvoorstel</a> " +
         "<button type=\"button\" class=\"btn btn--ghost btn--lg\" data-diy-back>Maten aanpassen</button>" +
       "</p>";
     try {
@@ -478,5 +478,11 @@
   });
 
   applyProfile();
-  setStep(0);
+  var preset = new URLSearchParams(window.location.search).get("voertuig");
+  if (preset === "camper" || preset === "boot") {
+    state.vehicle = preset;
+    setStep(1);
+  } else {
+    setStep(0);
+  }
 })();
